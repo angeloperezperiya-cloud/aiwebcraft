@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta name="google-site-verification" content="QqPXsq_3z_NL-5mw4pzjSLJAvI28aVSlQ7D-OuGrDQU" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI WebCraft — Agencia y Marketplace de Webs con IA</title>
+  <style>
+    /* ==========================================================================
+       1. VARIABLES Y RESET GLOBAL (Estilo Login Form V7)
+       ========================================================================== */
+    :root {
+      --bg-void: #050507;
+      --bg-surface: #0d0e12;
+      --bg-elevated: #14161c;
+      --glass-bg: rgba(13, 14, 18, 0.84);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --input-bg: rgba(18, 20, 26, 0.92);
+      --input-border: rgba(255, 255, 255, 0.12);
+      --gold: #facc15;
+      --gold-bright: #fde047;
+      --amber: #eab308;
+      --amber-glow: rgba(234, 179, 8, 0.35);
+      --text-main: #f5f5f7;
+      --text-muted: #9ca3af;
+      --whatsapp: #25d366;
+      --whatsapp-hover: #1ebe57;
+      --danger: #f87171;
+      --success: #4ade80;
+      --radius-card: 22px;
+      --radius-input: 10px;
+      --transition: 0.25s ease;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+      background-color: var(--bg-void);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       2. CONTROLADORES DE ESTADO
+       ========================================================================== */
+    #auth-toggle,
+    #flip-toggle {
+      display: none;
+    }
+
+    .login-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      perspective: 1400px;
+      background:
+        radial-gradient(ellipse 75% 55% at 15% 22%, rgba(234, 179, 8, 0.24), transparent 60%),
+        radial-gradient(ellipse 65% 50% at 88% 78%, rgba(202, 138, 4, 0.20), transparent 60%),
+        linear-gradient(135deg, #050507 0%, #110e08 48%, #050507 100%);
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+
+    .login-gate::before {
+      content: "";
+      position: absolute;
+      inset: -20%;
+      background: repeating-linear-gradient(
+        -28deg,
+        transparent 0px,
+        transparent 90px,
+        rgba(250, 204, 21, 0.045) 91px,
+        rgba(250, 204, 21, 0.045) 94px
+      );
+      pointer-events: none;
+    }
+
+    .landing-content {
+      display: none;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+
+    #auth-toggle:checked ~ .login-gate {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #auth-toggle:checked ~ .landing-content {
+      display: block;
+      opacity: 1;
+    }
+
+    /* Botón flotante de WhatsApp: solo visible tras iniciar sesión */
+    @keyframes wa-pulse {
+      0%, 100% { box-shadow: 0 10px 26px rgba(37, 211, 102, 0.38); }
+      50% { box-shadow: 0 10px 34px rgba(37, 211, 102, 0.7), 0 0 0 10px rgba(37, 211, 102, 0.12); }
+    }
+
+    .whatsapp-float {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 2000;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--whatsapp);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(0.6) translateY(20px);
+      pointer-events: none;
+      transition: opacity 0.4s ease 0.15s, visibility 0.4s ease 0.15s, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s, background-color var(--transition);
+    }
+
+    #auth-toggle:checked ~ .whatsapp-float {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1) translateY(0);
+      pointer-events: auto;
+      animation: wa-pulse 2.8s infinite ease-in-out;
+    }
+
+    #auth-toggle:checked ~ .whatsapp-float:hover {
+      background: var(--whatsapp-hover);
+      transform: scale(1.08) translateY(-2px);
+    }
+
+    .whatsapp-float svg {
+      width: 32px;
+      height: 32px;
+      fill: currentColor;
+    }
+
+    /* ==========================================================================
+       3. TARJETA 3D FLIP (LOGIN / SIGN UP)
+       ========================================================================== */
+    .flip-scene {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 430px;
+      perspective: 1400px;
+    }
+
+    .flip-card {
+      position: relative;
+      width: 100%;
+      display: grid;
+      transform-style: preserve-3d;
+      transition: transform 0.75s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+
+    #flip-toggle:checked ~ .login-gate .flip-card { transform: rotateY(180deg); }
+
+    .card-face {
+      grid-area: 1 / 1;
+      position: relative;
+      width: 100%;
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-card);
+      padding: 2rem 1.85rem 1.75rem;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      clip-path: polygon(34px 0, 100% 0, 100% calc(100% - 34px), calc(100% - 34px) 100%, 0 100%, 0 34px);
+    }
+
+    .card-face::before,
+    .card-face::after {
+      content: "";
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      pointer-events: none;
+    }
+
+    .card-face::before { top: 0; left: 0; border-top: 1.5px solid rgba(250, 204, 21, 0.45); border-left: 1.5px solid rgba(250, 204, 21, 0.45); }
+    .card-face::after { bottom: 0; right: 0; border-bottom: 1.5px solid rgba(250, 204, 21, 0.45); border-right: 1.5px solid rgba(250, 204, 21, 0.45); }
+    .card-back { transform: rotateY(180deg); }
+
+    .login-header { margin-bottom: 1.25rem; }
+    .login-header h1 { font-size: 1.65rem; font-weight: 700; letter-spacing: -0.02em; }
+    .login-header h1 span { color: var(--gold); }
+    .login-header p { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.2rem; }
+
+    .field { margin-bottom: 0.9rem; }
+    .field label { display: block; font-size: 0.82rem; font-weight: 500; color: #d1d5db; margin-bottom: 0.35rem; }
+
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .input-wrap svg { position: absolute; left: 0.85rem; width: 17px; height: 17px; color: #6b7280; pointer-events: none; }
+
+    .input-wrap input,
+    .market-form input,
+    .market-form textarea,
+    .market-form select,
+    .social-modal input,
+    .tier-select {
+      width: 100%;
+      padding: 0.72rem 0.9rem 0.72rem 2.55rem;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: var(--radius-input);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      outline: none;
+      font-family: inherit;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .market-form input,
+    .market-form textarea,
+    .market-form select,
+    .social-modal input,
+    .tier-select { padding-left: 0.9rem; }
+
+    .tier-select { padding: 0.52rem 0.75rem; font-size: 0.84rem; margin-top: 0.25rem; }
+
+    .input-wrap input:focus,
+    .market-form input:focus,
+    .market-form textarea:focus,
+    .market-form select:focus,
+    .social-modal input:focus,
+    .tier-select:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.16);
+    }
+
+    .form-msg { font-size: 0.8rem; min-height: 1.15rem; margin-bottom: 0.65rem; }
+    .form-msg.error { color: var(--danger); }
+    .form-msg.ok { color: var(--success); }
+
+    .btn-signin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      width: 100%;
+      padding: 0.82rem 1.2rem;
+      border: none;
+      background: linear-gradient(180deg, var(--gold-bright) 0%, var(--amber) 100%);
+      color: #09090b;
+      font-weight: 700;
+      font-size: 0.92rem;
+      border-radius: var(--radius-input);
+      cursor: pointer;
+      box-shadow: 0 6px 24px var(--amber-glow);
+      transition: transform var(--transition), filter var(--transition);
+    }
+
+    .btn-signin:hover { filter: brightness(1.05); transform: translateY(-1px); }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 1.1rem 0 0.9rem;
+      color: #6b7280;
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .divider::before,
+    .divider::after { content: ""; flex: 1; height: 1px; background: rgba(255, 255, 255, 0.1); }
+
+    .social-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+
+    .btn-social {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.68rem 0.75rem;
+      background: rgba(20, 22, 28, 0.9);
+      border: 1px solid var(--input-border);
+      border-radius: var(--radius-input);
+      color: #e5e7eb;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-social:hover { border-color: rgba(250, 204, 21, 0.55); background: rgba(30, 33, 42, 0.95); }
+
+    .signup-footer { margin-top: 1.1rem; text-align: center; font-size: 0.8rem; color: var(--text-muted); }
+    .flip-trigger { color: var(--gold); font-weight: 600; cursor: pointer; }
+    .flip-trigger:hover { text-decoration: underline; }
+
+    /* ==========================================================================
+       4. MODAL DE AUTENTICACIÓN GOOGLE / APPLE
+       ========================================================================== */
+    .social-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1500;
+      background: rgba(5, 5, 7, 0.82);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+
+    .social-modal-backdrop.open { display: flex; }
+
+    .social-modal {
+      width: 100%;
+      max-width: 390px;
+      background: var(--bg-surface);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      border-radius: 18px;
+      padding: 1.75rem;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85);
+    }
+
+    .social-modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+    .social-modal-header h3 { font-size: 1.2rem; }
+    .modal-close { background: transparent; border: none; color: var(--text-muted); font-size: 1.35rem; cursor: pointer; line-height: 1; }
+    .modal-close:hover { color: var(--text-main); }
+    .social-modal .hint { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.1rem; }
+
+    /* ==========================================================================
+       5. LANDING PAGE, OPCIONES DE PRECIOS Y MARKETPLACE
+       ========================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(5, 5, 7, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .nav-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand-link { font-size: 1.25rem; font-weight: 800; color: var(--text-main); text-decoration: none; }
+    .brand-link span { color: var(--gold); }
+
+    .nav-links { display: flex; align-items: center; gap: 1.4rem; list-style: none; }
+    .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 0.9rem; }
+    .nav-links a:hover { color: var(--gold); }
+
+    .user-pill {
+      font-size: 0.78rem;
+      color: var(--gold);
+      background: rgba(250, 204, 21, 0.1);
+      border: 1px solid rgba(250, 204, 21, 0.3);
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+    }
+
+    .btn-logout {
+      font-size: 0.82rem;
+      background: transparent;
+      color: var(--gold);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      padding: 0.38rem 0.85rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-logout:hover { background: rgba(250, 204, 21, 0.12); }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 1.5rem; }
+
+    .hero {
+      padding: 4.5rem 1.5rem 3.5rem;
+      text-align: center;
+      background: radial-gradient(ellipse 65% 45% at 50% 0%, rgba(234, 179, 8, 0.16), transparent 70%);
+    }
+
+    .hero h2 { font-size: clamp(2.1rem, 4.5vw, 3.25rem); font-weight: 800; line-height: 1.15; max-width: 780px; margin: 0 auto 1rem; }
+    .hero h2 span { color: var(--gold); }
+    .hero p { color: var(--text-muted); font-size: 1.05rem; max-width: 640px; margin: 0 auto 1.85rem; }
+
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 0.85rem; justify-content: center; }
+
+    .btn-gold {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.85rem 1.7rem;
+      background: linear-gradient(180deg, var(--gold-bright) 0%, var(--amber) 100%);
+      color: #09090b;
+      font-weight: 700;
+      text-decoration: none;
+      border-radius: var(--radius-input);
+      box-shadow: 0 8px 25px var(--amber-glow);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.85rem 1.5rem;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: var(--gold);
+      text-decoration: none;
+      font-weight: 600;
+      border-radius: var(--radius-input);
+    }
+
+    section { padding: 3.8rem 0; }
+    .section-header { text-align: center; margin-bottom: 2.3rem; }
+    .section-header h3 { font-size: 1.95rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .section-header p { color: var(--text-muted); }
+
+    /* Opciones de precios de tus webs (Planes) */
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.35rem; }
+
+    .price-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-surface);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 1.65rem;
+    }
+
+    .price-card.featured { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.25); }
+
+    .badge {
+      position: absolute;
+      top: -11px;
+      right: 16px;
+      background: var(--gold);
+      color: #09090b;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .price { font-size: 2.05rem; font-weight: 800; margin: 0.65rem 0 1rem; color: var(--gold); }
+    .price span { font-size: 0.85rem; font-weight: 400; color: var(--text-muted); }
+
+    .price-list { list-style: none; flex-grow: 1; margin-bottom: 1.4rem; }
+    .price-list li { padding: 0.4rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); color: #d1d5db; font-size: 0.9rem; }
+    .price-list li::before { content: "✓ "; color: var(--gold); font-weight: 700; }
+
+    /* Marketplace */
+    .market-layout { display: grid; grid-template-columns: 350px 1fr; gap: 1.75rem; align-items: start; }
+
+    .market-form-card,
+    .listing-card,
+    .benefit-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 1.55rem;
+    }
+
+    .market-form-card h4 { color: var(--gold); margin-bottom: 0.35rem; font-size: 1.15rem; }
+    .market-form-card .hint { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1rem; }
+
+    .commission-box {
+      background: rgba(250, 204, 21, 0.07);
+      border: 1px solid rgba(250, 204, 21, 0.28);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      margin: 0.85rem 0 1.05rem;
+      font-size: 0.85rem;
+    }
+
+    .commission-row { display: flex; justify-content: space-between; padding: 0.18rem 0; }
+    .commission-row strong { color: var(--gold); }
+
+    .listings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 1.25rem; }
+
+    .listing-card { display: flex; flex-direction: column; gap: 0.55rem; }
+    .listing-card.official { border-color: rgba(250, 204, 21, 0.42); }
+    .listing-meta { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--text-muted); }
+    .tag-official { color: var(--gold); font-weight: 700; }
+    .listing-price { font-size: 1.4rem; font-weight: 800; color: var(--gold); margin-top: 0.25rem; }
+    .listing-fee { font-size: 0.77rem; color: var(--text-muted); }
+    .listing-actions { display: flex; gap: 0.5rem; margin-top: auto; padding-top: 0.7rem; }
+
+    .btn-outline {
+      flex: 1;
+      text-align: center;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      color: var(--gold);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      border-radius: var(--radius-input);
+    }
+
+    .btn-outline:hover { background: var(--gold); color: #09090b; }
+
+    .btn-del {
+      padding: 0.65rem 0.8rem;
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      color: var(--danger);
+      background: transparent;
+      border-radius: var(--radius-input);
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+    .benefits-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; }
+    .benefit-card h4 { color: var(--gold); margin-bottom: 0.5rem; }
+    .benefit-card p { color: var(--text-muted); font-size: 0.94rem; }
+
+    .site-footer { text-align: center; padding: 2.2rem 1.5rem; border-top: 1px solid var(--glass-border); color: var(--text-muted); font-size: 0.9rem; }
+
+    @media (max-width: 860px) {
+      .market-layout { grid-template-columns: 1fr; }
+      .nav-links li:not(:last-child):not(.keep-mobile) { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <input type="checkbox" id="auth-toggle" aria-hidden="true">
+  <input type="checkbox" id="flip-toggle" aria-hidden="true">
+
+  <!-- ======================================================================
+       MURO DE ACCESO 3D
+       ====================================================================== -->
+  <div class="login-gate" role="dialog" aria-modal="true" aria-labelledby="login-title">
+    <div class="flip-scene">
+      <div class="flip-card">
+
+        <!-- CARA FRONTAL: LOGIN -->
+        <div class="card-face card-front">
+          <div class="login-header">
+            <h1 id="login-title">Welcome <span>Back</span></h1>
+            <p>Inicia sesión para entrar a AI WebCraft y al Marketplace</p>
+          </div>
+
+          <form id="login-form">
+            <div class="field">
+              <label for="login-email">Email Address</label>
+              <div class="input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg>
+                <input type="email" id="login-email" placeholder="name@domain.com" required>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="login-password">Password</label>
+              <div class="input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+                <input type="password" id="login-password" placeholder="••••••••" required>
+              </div>
+            </div>
+
+            <p id="login-msg" class="form-msg"></p>
+            <button type="submit" class="btn-signin">Sign In &rarr;</button>
+
+            <div class="divider">Or continue with</div>
+
+            <div class="social-row">
+              <button type="button" class="btn-social" data-provider="Google"><span>G</span> Google</button>
+              <button type="button" class="btn-social" data-provider="Apple"><span></span> Apple</button>
+            </div>
+
+            <p class="signup-footer">
+              ¿No tienes cuenta? <label for="flip-toggle" class="flip-trigger">Sign Up</label>
+            </p>
+          </form>
+        </div>
+
+        <!-- CARA TRASERA: REGISTRO -->
+        <div class="card-face card-back">
+          <div class="login-header">
+            <h1>Create <span>Account</span></h1>
+            <p>Tu cuenta quedará guardada para vender tus webs (5% comisión)</p>
+          </div>
+
+          <form id="register-form">
+            <div class="field">
+              <label for="reg-name">Nombre completo</label>
+              <div class="input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"></path></svg>
+                <input type="text" id="reg-name" placeholder="Tu nombre" required>
+              </div>
+            </div>
+            <div class="field">
+              <label for="reg-email">Email Address</label>
+              <div class="input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg>
+                <input type="email" id="reg-email" placeholder="name@domain.com" required>
+              </div>
+            </div>
+            <div class="field">
+              <label for="reg-password">Password</label>
+              <div class="input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+                <input type="password" id="reg-password" placeholder="Mínimo 4 caracteres" minlength="4" required>
+              </div>
+            </div>
+            <p id="reg-msg" class="form-msg"></p>
+            <button type="submit" class="btn-signin">Create Account &rarr;</button>
+            <p class="signup-footer">
+              ¿Ya tienes cuenta? <label for="flip-toggle" class="flip-trigger">Sign In</label>
+            </p>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL GOOGLE / APPLE -->
+  <div id="social-modal-backdrop" class="social-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="social-modal">
+      <div class="social-modal-header">
+        <h3 id="social-modal-title">Continuar con Google</h3>
+        <button type="button" id="social-modal-close" class="modal-close" aria-label="Cerrar">&times;</button>
+      </div>
+      <p id="social-modal-hint" class="hint">Introduce tu cuenta para verificar y acceder a AI WebCraft.</p>
+      <form id="social-auth-form">
+        <div class="field">
+          <label for="social-email" id="social-email-label">Correo de Google</label>
+          <input type="email" id="social-email" placeholder="tu@gmail.com" required>
+        </div>
+        <div class="field">
+          <label for="social-password">Contraseña</label>
+          <input type="password" id="social-password" placeholder="••••••••" minlength="4" required>
+        </div>
+        <p id="social-msg" class="form-msg"></p>
+        <button type="submit" id="social-submit-btn" class="btn-signin">Continuar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       LANDING PAGE + OPCIONES DE PRECIOS + MARKETPLACE
+       ====================================================================== -->
+  <div class="landing-content">
+    <header class="site-header">
+      <nav class="nav-container" aria-label="Navegación principal">
+        <a href="#" class="brand-link">AI <span>WebCraft</span></a>
+        <ul class="nav-links">
+          <li><a href="#planes">Precios</a></li>
+          <li><a href="#marketplace">Marketplace</a></li>
+          <li><a href="#beneficios">Beneficios</a></li>
+          <li class="keep-mobile"><span id="active-user-pill" class="user-pill">Usuario</span></li>
+          <li><button type="button" id="logout-btn" class="btn-logout">Cerrar sesión</button></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container">
+          <h2>Compra las webs de <span>AI WebCraft</span> o vende las tuyas</h2>
+          <p>Elige entre distintos planes y licencias para nuestras webs oficiales, o publica tus propios sitios en el Marketplace con <strong>5% de comisión</strong>.</p>
+          <div class="hero-actions">
+            <a href="#planes" class="btn-gold">Ver opciones de precios</a>
+            <a href="#marketplace" class="btn-secondary">Ir al Marketplace</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- OPCIONES DE PRECIOS PARA COMPRAR TUS WEBS -->
+      <section id="planes">
+        <div class="container">
+          <div class="section-header">
+            <h3>Opciones de precios — Webs AI WebCraft</h3>
+            <p>Selecciona la modalidad de compra que prefieras y cierra directo por WhatsApp.</p>
+          </div>
+          <div class="pricing-grid">
+            <article class="price-card">
+              <h4>Plantilla Base</h4>
+              <p class="price">$99 <span>/ licencia</span></p>
+              <ul class="price-list">
+                <li>Código HTML/CSS listo para subir</li>
+                <li>Diseño responsive oscuro</li>
+                <li>Botón flotante de WhatsApp</li>
+              </ul>
+              <a class="btn-outline" href="https://wa.me/5351788272?text=Hola%20AI%20WebCraft%2C%20quiero%20comprar%20la%20opci%C3%B3n%20Plantilla%20Base%20(%2499%20USD)." target="_blank" rel="noopener noreferrer">Comprar por WhatsApp</a>
+            </article>
+
+            <article class="price-card featured">
+              <span class="badge">Más elegido</span>
+              <h4>Landing IA</h4>
+              <p class="price">$199 <span>/ pago único</span></p>
+              <ul class="price-list">
+                <li>Personalización de marca y textos</li>
+                <li>SEO on-page y velocidad optimizada</li>
+                <li>Soporte de instalación inicial</li>
+              </ul>
+              <a class="btn-signin" href="https://wa.me/5351788272?text=Hola%20AI%20WebCraft%2C%20quiero%20comprar%20la%20opci%C3%B3n%20Landing%20IA%20(%24199%20USD)." target="_blank" rel="noopener noreferrer">Comprar por WhatsApp</a>
+            </article>
+
+            <article class="price-card">
+              <h4>Agencia Pro</h4>
+              <p class="price">$449 <span>/ pago único</span></p>
+              <ul class="price-list">
+                <li>Hasta 5 secciones + Marketplace</li>
+                <li>Copywriting con IA incluido</li>
+                <li>Soporte prioritario 30 días</li>
+              </ul>
+              <a class="btn-outline" href="https://wa.me/5351788272?text=Hola%20AI%20WebCraft%2C%20quiero%20comprar%20la%20opci%C3%B3n%20Agencia%20Pro%20(%24449%20USD)." target="_blank" rel="noopener noreferrer">Comprar por WhatsApp</a>
+            </article>
+
+            <article class="price-card">
+              <h4>Enterprise</h4>
+              <p class="price">$899 <span>/ desde</span></p>
+              <ul class="price-list">
+                <li>Desarrollo a medida + dominio</li>
+                <li>Automatizaciones e integraciones</li>
+                <li>Acompañamiento continuo</li>
+              </ul>
+              <a class="btn-outline" href="https://wa.me/5351788272?text=Hola%20AI%20WebCraft%2C%20quiero%20cotizar%20Enterprise%20(desde%20%24899%20USD)." target="_blank" rel="noopener noreferrer">Comprar por WhatsApp</a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- MARKETPLACE: WEBS OFICIALES (CON VARIAS OPCIONES DE PRECIO) + WEBS DE USUARIOS -->
+      <section id="marketplace">
+        <div class="container">
+          <div class="section-header">
+            <h3>Marketplace de Webs</h3>
+            <p>Compra las webs que tú vendes con distintos precios o publica las de tu comunidad (5% comisión).</p>
+          </div>
+
+          <div class="market-layout">
+            <div class="market-form-card">
+              <h4>Vender tu página web</h4>
+              <p class="hint">Solo visible para usuarios registrados.</p>
+
+              <form id="sell-form" class="market-form">
+                <div class="field">
+                  <label for="web-title">Título del proyecto</label>
+                  <input type="text" id="web-title" placeholder="Ej: Landing para Gimnasio" required>
+                </div>
+                <div class="field">
+                  <label for="web-url">URL o Demo (opcional)</label>
+                  <input type="url" id="web-url" placeholder="https://tu-demo.com">
+                </div>
+                <div class="field">
+                  <label for="web-price">Precio de venta (USD)</label>
+                  <input type="number" id="web-price" min="1" step="0.01" placeholder="200" required>
+                </div>
+                <div class="field">
+                  <label for="web-desc">Descripción breve</label>
+                  <textarea id="web-desc" rows="2" placeholder="Tecnologías, secciones incluidas..." required></textarea>
+                </div>
+
+                <div class="commission-box">
+                  <div class="commission-row"><span>Precio al comprador:</span><strong id="calc-price">$0.00</strong></div>
+                  <div class="commission-row"><span>Comisión AI WebCraft (5%):</span><strong id="calc-fee">$0.00</strong></div>
+                  <div class="commission-row"><span>Tú recibes (95%):</span><strong id="calc-net">$0.00</strong></div>
+                </div>
+
+                <button type="submit" class="btn-signin">Publicar web en venta</button>
+              </form>
+            </div>
+
+            <div>
+              <div id="listings-grid" class="listings-grid"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="beneficios">
+        <div class="container">
+          <div class="section-header">
+            <h3>¿Por qué AI WebCraft?</h3>
+            <p>Infraestructura simple y directa para creadores y compradores.</p>
+          </div>
+          <div class="benefits-grid">
+            <article class="benefit-card">
+              <h4>Cuentas persistentes</h4>
+              <p>Tu sesión y tu cuenta quedan guardadas en este navegador para entrar sin volver a registrarte.</p>
+            </article>
+            <article class="benefit-card">
+              <h4>Comisión transparente del 5%</h4>
+              <p>Cada publicación de usuarios muestra cuánto corresponde a AI WebCraft y cuánto al vendedor.</p>
+            </article>
+            <article class="benefit-card">
+              <h4>Cierre por WhatsApp</h4>
+              <p>Los compradores contactan directo al WhatsApp oficial con el paquete y precio elegidos.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>&copy; 2026 AI WebCraft. Todos los derechos reservados.</p>
+    </footer>
+  </div>
+
+  <!-- BOTÓN FLOTANTE DE WHATSAPP -->
+  <a href="https://wa.me/5351788272" class="whatsapp-float" target="_blank" rel="noopener noreferrer" aria-label="Contactar a AI WebCraft por WhatsApp" title="WhatsApp AI WebCraft">
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M16.004 3C8.832 3 3 8.832 3 16.004c0 2.52.72 4.872 1.968 6.868L3.68 29l6.292-1.268a12.94 12.94 0 0 0 6.032 1.484C23.176 29.216 29 23.384 29 16.212 29 9.04 23.176 3 16.004 3zm0 23.76c-1.92 0-3.712-.52-5.264-1.428l-.376-.22-3.732.752.764-3.64-.244-.388A10.72 10.72 0 0 1 5.24 16.004c0-5.932 4.828-10.76 10.764-10.76 5.932 0 10.756 4.828 10.756 10.76 0 5.932-4.824 10.756-10.756 10.756zm5.9-8.06c-.324-.16-1.916-.944-2.212-1.052-.296-.108-.512-.16-.728.16-.216.324-.836 1.052-1.024 1.268-.188.216-.376.244-.7.084-.324-.16-1.368-.504-2.604-1.608-.964-.86-1.612-1.92-1.8-2.244-.188-.324-.02-.496.14-.656.144-.144.324-.376.484-.564.16-.188.216-.324.324-.54.108-.216.052-.404-.028-.564-.08-.16-.728-1.752-.996-2.4-.26-.628-.528-.54-.728-.552h-.62c-.216 0-.564.08-.86.404-.296.324-1.128 1.104-1.128 2.692s1.156 3.124 1.316 3.34c.16.216 2.276 3.476 5.512 4.872.772.332 1.372.532 1.84.68.772.244 1.476.212 2.032.128.62-.092 1.916-.784 2.184-1.54.268-.756.268-1.404.188-1.54-.08-.136-.296-.216-.62-.376z"/>
+    </svg>
+  </a>
+
+  <script>
+    (function () {
+      const USERS_KEY = "aiwebcraft_users";
+      const SESSION_KEY = "aiwebcraft_session";
+      const LISTINGS_KEY = "aiwebcraft_listings";
+      const WA_NUMBER = "5351788272";
+
+      // Webs oficiales que tú vendes con distintas opciones de precio
+      const OFFICIAL_WEBS = [
+        {
+          id: "off-1",
+          title: "AI WebCraft — Landing SaaS V7",
+          desc: "Landing oscura con glassmorphism, animaciones CSS y conversión directa.",
+          options: [
+            { label: "Solo código (HTML/CSS)", price: 79 },
+            { label: "Personalizada con tu marca", price: 149 },
+            { label: "Llave en mano + SEO", price: 249 }
+          ]
+        },
+        {
+          id: "off-2",
+          title: "AI WebCraft — Storefront & Catálogo",
+          desc: "Vitrineo de productos, filtros visuales y compra rápida por WhatsApp.",
+          options: [
+            { label: "Plantilla base", price: 129 },
+            { label: "Hasta 20 productos + diseño", price: 229 },
+            { label: "Edición Pro + soporte 30d", price: 399 }
+          ]
+        }
+      ];
+
+      const authToggle = document.getElementById("auth-toggle");
+      const flipToggle = document.getElementById("flip-toggle");
+      const activeUserPill = document.getElementById("active-user-pill");
+      const loginForm = document.getElementById("login-form");
+      const registerForm = document.getElementById("register-form");
+      const loginMsg = document.getElementById("login-msg");
+      const regMsg = document.getElementById("reg-msg");
+      const logoutBtn = document.getElementById("logout-btn");
+      const sellForm = document.getElementById("sell-form");
+      const webPrice = document.getElementById("web-price");
+      const listingsGrid = document.getElementById("listings-grid");
+
+      // Modal Google / Apple
+      const socialBackdrop = document.getElementById("social-modal-backdrop");
+      const socialTitle = document.getElementById("social-modal-title");
+      const socialEmailLabel = document.getElementById("social-email-label");
+      const socialEmailInput = document.getElementById("social-email");
+      const socialPasswordInput = document.getElementById("social-password");
+      const socialMsg = document.getElementById("social-msg");
+      const socialSubmitBtn = document.getElementById("social-submit-btn");
+      const socialForm = document.getElementById("social-auth-form");
+      let currentProvider = "Google";
+
+      const getJSON = (key, fallback) => {
+        try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+        catch { return fallback; }
+      };
+
+      const setSession = (user) => {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+        activeUserPill.textContent = user.name;
+        authToggle.checked = true;
+        renderListings();
+      };
+
+      const savedSession = getJSON(SESSION_KEY, null);
+      if (savedSession) setSession(savedSession);
+
+      // Modal Google / Apple
+      document.querySelectorAll(".btn-social[data-provider]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentProvider = btn.dataset.provider;
+          socialTitle.textContent = `Continuar con ${currentProvider}`;
+          socialEmailLabel.textContent = currentProvider === "Google" ? "Correo de Google (@gmail.com)" : "Apple ID (correo)";
+          socialEmailInput.placeholder = currentProvider === "Google" ? "tu@gmail.com" : "tu@icloud.com";
+          socialSubmitBtn.textContent = `Acceder con ${currentProvider}`;
+          socialMsg.textContent = "";
+          socialForm.reset();
+          socialBackdrop.classList.add("open");
+        });
+      });
+
+      document.getElementById("social-modal-close").addEventListener("click", () => socialBackdrop.classList.remove("open"));
+      socialBackdrop.addEventListener("click", (e) => { if (e.target === socialBackdrop) socialBackdrop.classList.remove("open"); });
+
+      socialForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const email = socialEmailInput.value.trim().toLowerCase();
+        const password = socialPasswordInput.value;
+
+        if (currentProvider === "Google" && !email.endsWith("@gmail.com")) {
+          socialMsg.textContent = "Ingresa una cuenta válida de Google (@gmail.com).";
+          socialMsg.className = "form-msg error";
+          return;
+        }
+
+        const users = getJSON(USERS_KEY, []);
+        let user = users.find((u) => u.email === email);
+        if (user) {
+          if (user.password !== password) {
+            socialMsg.textContent = "Contraseña incorrecta para esta cuenta.";
+            socialMsg.className = "form-msg error";
+            return;
+          }
+        } else {
+          user = { name: `${email.split("@")[0]} (${currentProvider})`, email, password, provider: currentProvider };
+          users.push(user);
+          localStorage.setItem(USERS_KEY, JSON.stringify(users));
+        }
+
+        socialBackdrop.classList.remove("open");
+        setSession({ name: user.name, email: user.email });
+      });
+
+      // Registro
+      registerForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("reg-name").value.trim();
+        const email = document.getElementById("reg-email").value.trim().toLowerCase();
+        const password = document.getElementById("reg-password").value;
+
+        const users = getJSON(USERS_KEY, []);
+        if (users.some((u) => u.email === email)) {
+          regMsg.textContent = "Ese correo ya está registrado. Inicia sesión.";
+          regMsg.className = "form-msg error";
+          return;
+        }
+
+        users.push({ name, email, password });
+        localStorage.setItem(USERS_KEY, JSON.stringify(users));
+        regMsg.textContent = "Cuenta guardada con éxito.";
+        regMsg.className = "form-msg ok";
+        registerForm.reset();
+        setSession({ name, email });
+      });
+
+      // Login
+      loginForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const email = document.getElementById("login-email").value.trim().toLowerCase();
+        const password = document.getElementById("login-password").value;
+        const users = getJSON(USERS_KEY, []);
+        const found = users.find((u) => u.email === email && u.password === password);
+
+        if (!found) {
+          loginMsg.textContent = "Correo o contraseña incorrectos.";
+          loginMsg.className = "form-msg error";
+          return;
+        }
+
+        loginMsg.textContent = "";
+        loginForm.reset();
+        setSession({ name: found.name, email: found.email });
+      });
+
+      // Logout
+      logoutBtn.addEventListener("click", () => {
+        localStorage.removeItem(SESSION_KEY);
+        authToggle.checked = false;
+        flipToggle.checked = false;
+      });
+
+      // Calculadora 5%
+      const updateCommission = () => {
+        const price = parseFloat(webPrice.value) || 0;
+        const fee = price * 0.05;
+        document.getElementById("calc-price").textContent = `$${price.toFixed(2)}`;
+        document.getElementById("calc-fee").textContent = `$${fee.toFixed(2)}`;
+        document.getElementById("calc-net").textContent = `$${(price - fee).toFixed(2)}`;
+      };
+      webPrice.addEventListener("input", updateCommission);
+
+      // Publicar web de usuario
+      sellForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const session = getJSON(SESSION_KEY, null);
+        if (!session) return;
+
+        const price = parseFloat(webPrice.value) || 0;
+        const item = {
+          id: Date.now(),
+          title: document.getElementById("web-title").value.trim(),
+          url: document.getElementById("web-url").value.trim(),
+          price,
+          fee: +(price * 0.05).toFixed(2),
+          net: +(price * 0.95).toFixed(2),
+          desc: document.getElementById("web-desc").value.trim(),
+          seller: session.name,
+          sellerEmail: session.email
+        };
+
+        const listings = getJSON(LISTINGS_KEY, []);
+        listings.unshift(item);
+        localStorage.setItem(LISTINGS_KEY, JSON.stringify(listings));
+        sellForm.reset();
+        updateCommission();
+        renderListings();
+      });
+
+      function renderListings() {
+        const session = getJSON(SESSION_KEY, null);
+        const userListings = getJSON(LISTINGS_KEY, []);
+        listingsGrid.innerHTML = "";
+
+        // 1. Webs oficiales con selector de opciones de precio
+        OFFICIAL_WEBS.forEach((web) => {
+          const card = document.createElement("article");
+          card.className = "listing-card official";
+          const optionsHtml = web.options
+            .map((opt, idx) => `<option value="${opt.price}" data-label="${opt.label}">${opt.label} — $${opt.price} USD</option>`)
+            .join("");
+
+          card.innerHTML = `
+            <div class="listing-meta"><span class="tag-official">Venta oficial AI WebCraft</span><span>Multi-precio</span></div>
+            <h4>${web.title}</h4>
+            <p style="font-size:0.86rem;color:var(--text-muted);">${web.desc}</p>
+            <label style="font-size:0.78rem;color:#d1d5db;">Elige opción de precio:</label>
+            <select class="tier-select" aria-label="Opción de precio para ${web.title}">${optionsHtml}</select>
+            <div class="listing-price">$${web.options[0].price.toFixed(2)}</div>
+            <div class="listing-actions">
+              <a class="btn-outline official-buy" href="#" target="_blank" rel="noopener noreferrer">Comprar por WhatsApp</a>
+            </div>
+          `;
+
+          const select = card.querySelector(".tier-select");
+          const priceEl = card.querySelector(".listing-price");
+          const buyLink = card.querySelector(".official-buy");
+
+          const syncOfficialLink = () => {
+            const selected = select.options[select.selectedIndex];
+            const val = parseFloat(selected.value) || 0;
+            const label = selected.dataset.label;
+            priceEl.textContent = `$${val.toFixed(2)}`;
+            const msg = encodeURIComponent(`Hola AI WebCraft, quiero comprar "${web.title}" — Opción: ${label} ($${val.toFixed(2)} USD).`);
+            buyLink.href = `https://wa.me/${WA_NUMBER}?text=${msg}`;
+          };
+
+          select.addEventListener("change", syncOfficialLink);
+          syncOfficialLink();
+          listingsGrid.appendChild(card);
+        });
+
+        // 2. Webs publicadas por usuarios (5% comisión)
+        userListings.forEach((item) => {
+          const waText = encodeURIComponent(
+            `Hola AI WebCraft, me interesa comprar la web "${item.title}" publicada por ${item.seller} ($${item.price.toFixed(2)} USD, comisión 5%: $${item.fee.toFixed(2)} USD).`
+          );
+          const card = document.createElement("article");
+          card.className = "listing-card";
+          card.innerHTML = `
+            <div class="listing-meta"><span>Por ${item.seller}</span><span>5% fee incluido</span></div>
+            <h4>${item.title}</h4>
+            <p style="font-size:0.86rem;color:var(--text-muted);">${item.desc}</p>
+            ${item.url ? `<a href="${item.url}" target="_blank" rel="noopener noreferrer" style="font-size:0.8rem;color:var(--gold);">Ver demo &nearr;</a>` : ""}
+            <div class="listing-price">$${item.price.toFixed(2)}</div>
+            <div class="listing-fee">Comisión plataforma (5%): $${item.fee.toFixed(2)} · Vendedor: $${item.net.toFixed(2)}</div>
+            <div class="listing-actions">
+              <a class="btn-outline" href="https://wa.me/${WA_NUMBER}?text=${waText}" target="_blank" rel="noopener noreferrer">Comprar por WhatsApp</a>
+              ${session && session.email === item.sellerEmail ? `<button class="btn-del" data-id="${item.id}">Borrar</button>` : ""}
+            </div>
+          `;
+          listingsGrid.appendChild(card);
+        });
+
+        listingsGrid.querySelectorAll(".btn-del").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = Number(btn.dataset.id);
+            const updated = getJSON(LISTINGS_KEY, []).filter((x) => x.id !== id);
+            localStorage.setItem(LISTINGS_KEY, JSON.stringify(updated));
+            renderListings();
+          });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
